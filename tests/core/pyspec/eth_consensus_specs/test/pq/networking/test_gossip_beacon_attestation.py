@@ -63,11 +63,12 @@ def test_gossip_beacon_attestation__ignore_target_older_than_head_state_holds(sp
     old_state = state.copy()
     for _ in range(3):
         next_epoch(spec, state)
-    attestation = to_single_attestation(
-        spec, old_state, get_valid_attestation(spec, old_state, signed=False)
-    )
     store, signed_anchor = get_store_from_state(spec, state)
-    attestation.data.beacon_block_root = store.justified_checkpoint.root
+    # A vote for the anchor, also the target's boundary block, signed as sent
+    attestation = get_valid_attestation(
+        spec, old_state, beacon_block_root=store.justified_checkpoint.root, signed=False
+    )
+    attestation = to_single_attestation(spec, old_state, attestation)
     current_time_ms = spec.compute_time_at_slot_ms(store.genesis_time_ms, state.slot) + 500
     yield "state", state
     yield get_filename(signed_anchor), signed_anchor
@@ -136,11 +137,12 @@ def test_gossip_beacon_attestation__ignore_two_epochs_back_within_clock_disparit
     old_state = state.copy()
     for _ in range(2):
         next_epoch(spec, state)
-    attestation = to_single_attestation(
-        spec, old_state, get_valid_attestation(spec, old_state, signed=False)
-    )
     store, signed_anchor = get_store_from_state(spec, state)
-    attestation.data.beacon_block_root = store.justified_checkpoint.root
+    # A vote for the anchor, also the target's boundary block, signed as sent
+    attestation = get_valid_attestation(
+        spec, old_state, beacon_block_root=store.justified_checkpoint.root, signed=False
+    )
+    attestation = to_single_attestation(spec, old_state, attestation)
     assert attestation.data.target.epoch + 2 == spec.get_current_epoch(state)
     start_ms = spec.compute_time_at_slot_ms(store.genesis_time_ms, state.slot)
     yield "state", state
